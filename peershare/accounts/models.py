@@ -7,7 +7,7 @@ class CustomUser(AbstractUser):
     university_email = models.EmailField(
         unique=True,
         blank=True,
-        default=''
+        null=True,
     )
 
     is_verified = models.BooleanField(default=False)

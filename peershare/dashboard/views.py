@@ -66,7 +66,7 @@ def dashboard_bookings(request):
     bookings = Booking.objects.filter(
         renter=request.user
     ).order_by('-booked_at')
-    return render(request, 'dashboard/bookings.html', {
+    return render(request, 'dashboard/booking.html', {
         'bookings': bookings
     })
 
@@ -123,6 +123,3 @@ def dashboard_items(request):
     return render(request, 'dashboard/items.html', {
         'my_items': my_items
     })
-
-
-from django.shortcuts import render

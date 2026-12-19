@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.shortcuts import (
     render, redirect, get_object_or_404
 )
@@ -86,7 +87,7 @@ def item_detail(request, pk):
             booking_form = BookingForm(request.POST)
             if booking_form.is_valid():
                 days = booking_form.cleaned_data['days']
-                total = round(float(item.price) * days, 2)
+                total = (item.price * days).quantize(Decimal('0.01'))
                 request.session['pay_item_id'] = item.pk
                 request.session['pay_type'] = 'rent'
                 request.session['pay_amount'] = str(total)
@@ -136,11 +137,12 @@ def payment(request):
         return redirect('item_detail', pk=item_id)
 
     # For rent: advance = 50% of total
+    amount_decimal = Decimal(str(amount)).quantize(Decimal('0.01'))
     advance = None
     remaining = None
     if pay_type == 'rent':
-        advance = round(float(amount) * 0.50, 2)
-        remaining = round(float(amount) * 0.50, 2)
+        advance = (amount_decimal * Decimal('0.50')).quantize(Decimal('0.01'))
+        remaining = amount_decimal - advance
 
     card_form  = CardPaymentForm(prefix='card')
     bkash_form = BkashPaymentForm(prefix='bkash')

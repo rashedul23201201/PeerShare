@@ -160,7 +160,8 @@ class Booking(models.Model):
     booked_at = models.DateTimeField(auto_now_add=True)
 
     def save(self, *args, **kwargs):
-        self.total_price = self.item.price * self.days
+        if not self.total_price:
+            self.total_price = self.item.price * self.days
         super().save(*args, **kwargs)
 
     def __str__(self):

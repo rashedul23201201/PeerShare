@@ -114,14 +114,20 @@ class CardPaymentForm(forms.Form):
         return cvv
 
     def clean_expiry(self):
-        expiry = self.cleaned_data.get('expiry', '')
+        expiry = self.cleaned_data.get('expiry', '').strip()
         if '/' not in expiry:
             raise forms.ValidationError('Format must be MM/YY.')
         parts = expiry.split('/')
-        if len(parts) != 2 or not all(
-            p.isdigit() for p in parts
+        if (
+            len(parts) != 2
+            or len(parts[0]) != 2
+            or len(parts[1]) != 2
+            or not all(p.isdigit() for p in parts)
         ):
             raise forms.ValidationError('Format must be MM/YY.')
+        month = int(parts[0])
+        if month < 1 or month > 12:
+            raise forms.ValidationError('Month must be between 01 and 12.')
         return expiry
 
 
